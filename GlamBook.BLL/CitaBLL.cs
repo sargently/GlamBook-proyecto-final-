@@ -33,11 +33,12 @@ namespace GlamBook.BLL
 
         // Verifica que no haya dos citas al mismo tiempo
         // Si hay conflicto lanza un error con mensaje claro
-        public void ValidarDisponibilidad(DateTime fechaHora, int duracionMinutos)
+        public void ValidarDisponibilidad(DateTime fechaHora, int duracionMinutos, int? citaExcluida = null)
         {
             DateTime fin = fechaHora.AddMinutes(duracionMinutos);
 
             bool hayConflicto = _citas.Any(c =>
+                c.CitaID != citaExcluida &&
                 c.Estado != EstadoCita.Cancelada &&
                 fechaHora < c.FechaHora.AddMinutes(c.Servicio.DuracionMinutos) &&
                 fin > c.FechaHora
@@ -60,7 +61,7 @@ namespace GlamBook.BLL
         public void ReprogramarCita(int citaID, DateTime nuevaFecha)
         {
             var cita = ObtenerPorID(citaID);
-            ValidarDisponibilidad(nuevaFecha, cita.Servicio.DuracionMinutos);
+            ValidarDisponibilidad(nuevaFecha, cita.Servicio.DuracionMinutos, citaID);
             cita.Reprogramar(nuevaFecha);
         }
 
